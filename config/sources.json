@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "name": "VentureBeat AI",
+      "url": "https://venturebeat.com/category/ai/",
+      "category": "general",
+      "weight": 5,
+      "language": "en",
+      "enabled": true
+    },
+    {
+      "name": "TechCrunch AI",
+      "url": "https://techcrunch.com/category/artificial-intelligence/",
+      "category": "general",
+      "weight": 5,
+      "language": "en",
+      "enabled": true
+    },
+    {
+      "name": "The Verge AI",
+      "url": "https://www.theverge.com/ai-artificial-intelligence",
+      "category": "general",
+      "weight": 4,
+      "language": "en",
+      "enabled": true
+    },
+    {
+      "name": "MIT Technology Review",
+      "url": "https://www.technologyreview.com/topic/artificial-intelligence/",
+      "category": "research",
+      "weight": 4,
+      "language": "en",
+      "enabled": true
+    },
+    {
+      "name": "AI News",
+      "url": "https://www.artificialintelligence-news.com/",
+      "category": "general",
+      "weight": 3,
+      "language": "en",
+      "enabled": true
+    },
+    {
+      "name": "AI Hub Today",
+      "url": "https://aihub.today/",
+      "category": "general",
+      "weight": 3,
+      "language": "en",
+      "enabled": true
+    },
+    {
+      "name": "Ars Technica AI",
+      "url": "https://arstechnica.com/ai/",
+      "category": "general",
+      "weight": 3,
+      "language": "en",
+      "enabled": true
+    },
+    {
+      "name": "Reuters Technology",
+      "url": "https://www.reuters.com/technology/artificial-intelligence/",
+      "category": "industry",
+      "weight": 3,
+      "language": "en",
+      "enabled": true
+    },
+    {
+      "name": "Wired AI",
+      "url": "https://www.wired.com/tag/artificial-intelligence/",
+      "category": "general",
+      "weight": 2,
+      "language": "en",
+      "enabled": true
+    },
+    {
+      "name": "The Information AI",
+      "url": "https://www.theinformation.com/artificial-intelligence",
+      "category": "industry",
+      "weight": 2,
+      "language": "en",
+      "enabled": true
+    }
+  ],
+  "search_queries": {
+    "general": ["AI news today", "artificial intelligence breakthrough"],
+    "research": ["AI research paper", "machine learning breakthrough"],
+    "industry": ["AI startup funding", "AI company news"],
+    "products": ["AI application launch", "new AI tool"],
+    "policy": ["AI regulation", "AI policy government"]
+  },
+  "settings": {
+    "max_sources_per_run": 5,
+    "max_articles": 15,
+    "lookback_hours": 48,
+    "image_count": 3,
+    "default_template": "obsidian"
+  }
+}
