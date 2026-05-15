@@ -1,10 +1,15 @@
 <!--
   Template: Newsletter (Email)
+  Status: REFERENCE ONLY — active rendering is handled by scripts/render.mjs
+  Usage:  echo '<json>' | node scripts/render.mjs --format newsletter
+
+  This file is kept as documentation of the newsletter format and its formatting
+  rules. The render.mjs script implements these rules programmatically.
+
   Purpose: Compact email newsletter format. Copy-paste friendly for email tools (Substack, Mailchimp, Buttondown, etc.).
   Output: Save as YYYY-MM-DD-AI-Newsletter.md
   Images: None (for maximum email client compatibility).
   Compatibility: Plain Markdown that renders well in email. No complex tables, no images, no HTML.
-  Usage: Replace all <PLACEHOLDER> tokens with dynamic content during generation.
 -->
 
 ```markdown
@@ -76,6 +81,13 @@
 [Read more](<POLICY_URL_1>)
 
 ---
+
+**📈 本周热词：** <TOP_3_KEYWORDS_INLINE>
+
+**📍 持续追踪：** <CONTINUING_STORIES_INLINE>
+<!-- One-liner: "Story X (续报, 此前 YYYY-MM-DD); Story Y (续报, 此前 YYYY-MM-DD)" -->
+
+**🔄 话题变化：** <CATEGORY_SHIFT_NOTE>
 
 ## 🎯 Key Takeaways
 

@@ -87,6 +87,7 @@ Read `config/sources.json` to load all runtime settings.
 2. Check if `GEMINI_API_KEY` is set. If not, log a note and proceed without images.
 3. Confirm output format with user (default: `obsidian`). Options: `obsidian`, `markdown`, `newsletter`.
 4. If `obsidian` format, confirm vault path exists. If not, ask the user.
+5. Load `config/interests.json` if it exists. This defines the user's focus areas — companies, topics, and keywords that should be prioritized in the report. If missing, skip personalization.
 
 **Output:** Resolved config object with sources, queries, format, and paths.
 
@@ -117,21 +118,26 @@ for accurate summarization.
 
 ## Phase 2: Deduplication & Filtering
 
-### Step 2.1: Deduplication
+### Step 2.1: Deduplication & Coverage Scoring
 
 ```bash
 echo '<raw_articles_json>' | node scripts/dedupe.mjs
 ```
 
-The script outputs deduplicated articles, merging sources for the same story.
+The script performs two operations:
+
+1. **Within-batch merge** — Groups articles about the same story from different sources (title similarity ≥ 0.3). Merged articles gain `source_count` and `sources` fields. Articles are sorted by coverage count descending.
+2. **History dedup** — Filters out previously reported stories (URL match or title similarity ≥ 0.85).
+
+Articles covered by **3+ sources** are automatically flagged as high-coverage stories and appear first in their category. The renderer displays a coverage badge (e.g., "🔥3源") for these articles.
 
 ### Step 2.2: History Exclusion
 
 ```bash
-node scripts/history.mjs check --urls '<comma_separated_urls>'
+echo '["https://example.com/article1","https://example.com/article2"]' | node scripts/history.mjs check
 ```
 
-Remove articles already present in `history.json` (previously reported).
+Outputs `{ "found": [...], "not_found": [...] }`. Remove articles in `found` (previously reported).
 
 ### Step 2.3: Quality Filter
 
@@ -142,6 +148,12 @@ Remove articles that are:
 - Low-substance (listicles, click-bait)
 
 **Output:** Filtered, deduplicated article list (typically 10-20 articles).
+
+### Step 2.4: Interest Boosting
+
+If `config/interests.json` is loaded, scan each article's title and summary for matches against `companies` and `topics` lists. Matching articles receive a priority boost (used for ordering within categories — interest-matched articles appear first).
+
+This does NOT filter out non-matching articles. All quality articles are kept; matching ones are just promoted to the top of their category.
 
 ---
 
@@ -202,37 +214,98 @@ Generate images sequentially to avoid API rate limits.
 
 ## Phase 5: Report Generation
 
-Render the report using the template matching the chosen format.
+### Step 5.1: Trend Context
 
-| Format | Template | Output Path |
-|:-------|:---------|:------------|
-| `obsidian` | `templates/obsidian.md` | `<vault>/AI-info/YYYY-MM-DD-AI-News.md` |
-| `markdown` | `templates/markdown.md` | `output/YYYY-MM-DD-AI-News.md` |
-| `newsletter` | `templates/newsletter.md` | `output/YYYY-MM-DD-AI-Newsletter.md` |
+Before rendering the template, gather trend data to enrich the report.
 
-If the template file does not exist, fall back to `references/obsidian-template.md` for obsidian, or generate a clean markdown report for other formats.
+**Basic trends:**
 
-### Format-specific Rules
+```bash
+node scripts/history.mjs trends --days 7
+```
 
-**Obsidian:**
-- Chinese (Simplified) body, English technical terms and section headers
-- At least 4 different callout types
-- `==text==` highlights for key numbers, product names, critical terms
-- Valid YAML frontmatter with 3-5 dynamic tags
-- Image embeds via `![[image]]` syntax
+From the output, extract:
+- **Top 5 keywords** with their occurrence counts
+- **Category distribution** (which categories dominated the past 7 days)
 
-**Markdown (Blog):**
-- Standard markdown with `![alt](path)` image syntax
-- English or Chinese based on user preference
-- Clean heading hierarchy, no Obsidian-specific syntax
+**Cross-day correlation:**
 
-**Newsletter:**
-- Concise format optimized for email
-- Lead with a 3-sentence executive summary
-- Bullet-point style, minimal images
-- Include "Read more" links for each story
+After trends, run the correlate command with today's articles as input:
 
-**Output:** Formatted report string.
+```bash
+echo '<today_articles_json>' | node scripts/history.mjs correlate --days 7
+```
+
+This outputs a JSON object with four sections:
+- `recurring_topics` -- keywords appearing 3+ times across days, with trend direction (rising/stable/declining)
+- `continuing_stories` -- today's articles that relate to prior coverage (title similarity > 0.4)
+- `new_topics` -- keywords appearing today for the first time
+- `category_shift` -- comparison of today's dominant category vs. the week's
+
+Use this data to enrich the report in four ways:
+
+1. **Trends section**: Populate the "Trends | 本周趋势" section in the template with the top keywords and a trend observation summarizing the week's trajectory (e.g., "本周 Agent 相关新闻出现 X 次，呈上升趋势").
+2. **Recurring topic markers**: For each `recurring_topics` entry, mark relevant articles in the report body. Append a note like "📍 本周第N次出现" to article summaries whose keyword matches a recurring topic.
+3. **Continuing Stories**: Add a "Continuing Stories | 持续追踪" subsection inside the Trends section listing each `continuing_stories` entry -- the today article title plus its related historical articles with dates. This helps readers see multi-day story arcs.
+4. **Category shift note**: If `category_shift.shift_note` indicates a shift, mention it in the trend observation.
+
+If `history.json` is empty or the commands fail, skip this step and leave the Trends section out of the final report.
+
+### Step 5.2: Render Report
+
+Construct a JSON data object conforming to the report schema, then pipe it to
+`scripts/render.mjs` to produce format-specific output.
+
+**Report data schema:**
+
+```jsonc
+{
+  "date": "YYYY-MM-DD",
+  "article_count": 18,
+  "sources_count": 6,
+  "tldr": ["point1", "point2", "..."],       // 3-5 bullet points
+  "cover_image": "path or null",
+  "categories": {
+    "announcements": [{ "headline": "", "detail": "", "source": "", "url": "", "interest_match": false }],
+    "research": [/* ... */],
+    "industry": [/* ... */],
+    "tools": [/* ... */],
+    "policy": [/* ... */]
+  },
+  "trends": {
+    "top_keywords": [{ "keyword": "", "count": 0 }],
+    "observation": ""
+  },
+  "takeaways": [{ "title": "", "detail": "" }],
+  "sources": [{ "title": "", "url": "" }],
+  "charts": [{ "alt": "", "path": "" }],
+  "frontmatter_tags": ["tag1", "tag2"]        // obsidian only
+}
+```
+
+**Render command:**
+
+```bash
+echo '<report_data_json>' | node scripts/render.mjs --format <obsidian|markdown|newsletter>
+```
+
+| Format | Output Path |
+|:-------|:------------|
+| `obsidian` | `<vault>/AI-info/YYYY-MM-DD-AI-News.md` |
+| `markdown` | `output/YYYY-MM-DD-AI-News.md` |
+| `newsletter` | `output/YYYY-MM-DD-AI-Newsletter.md` |
+
+The renderer handles all format-specific rules automatically (see
+`templates/*.md` for documentation of each format's conventions):
+
+- **Obsidian**: YAML frontmatter, `[!type]` callouts (4+ types), `==highlights==`, `![[image]]` wikilinks, `⭐` prefix for interest-matched articles
+- **Markdown**: Standard `![alt](path)` images, `**bold**` emphasis, `> **Label:**` blockquotes, no Obsidian syntax
+- **Newsletter**: Executive summary lead ("Today's Top 3"), bullet-point style, `[Read more]` links, no images
+
+Missing or null fields are handled gracefully -- empty categories are skipped,
+null images are omitted, and the output degrades cleanly.
+
+**Output:** Formatted report string (written to stdout).
 
 ---
 
@@ -275,13 +348,23 @@ node scripts/history.mjs trends --days 7
 Shows: most covered topics, recurring companies, emerging themes over the past N days.
 Use this when the user asks for "AI trends", "what's been hot this week", etc.
 
+### Cross-day Correlation
+
+```bash
+echo '<today_articles_json>' | node scripts/history.mjs correlate --days 7
+```
+
+Compares today's articles against history to find recurring topics, continuing stories,
+new topics, and category shifts. Outputs JSON to stdout.
+Use this during report generation (Phase 5) to enrich trend context.
+
 ### Clean History
 
 ```bash
-node scripts/history.mjs clean --before YYYY-MM-DD
+node scripts/history.mjs clean --days 30
 ```
 
-Removes history entries older than the specified date.
+Removes history entries older than N days (default: 30).
 
 ---
 
@@ -322,3 +405,12 @@ Removes history entries older than the specified date.
 | `scripts/history.mjs` not found | Skip history tracking, warn user |
 | Obsidian vault not found | Ask user for vault path |
 | Paywalled content | Use available excerpt, note limitation |
+
+## Automation
+
+GitHub Actions workflow available at `.github/workflows/daily-news.yml`.
+See `docs/automation.md` for setup instructions.
+
+- Scheduled: Daily at 8:00 AM UTC
+- Manual: Via workflow_dispatch with format and depth options
+- Artifacts: Reports stored as GitHub Actions artifacts (30-day retention)

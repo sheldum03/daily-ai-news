@@ -1,10 +1,15 @@
 <!--
   Template: Standard Markdown
+  Status: REFERENCE ONLY — active rendering is handled by scripts/render.mjs
+  Usage:  echo '<json>' | node scripts/render.mjs --format markdown
+
+  This file is kept as documentation of the standard Markdown report format and
+  its formatting rules. The render.mjs script implements these rules programmatically.
+
   Purpose: Universal Markdown report for blogs, GitHub Pages, static sites, and any Markdown renderer.
   Output: Save as YYYY-MM-DD-AI-News.md
   Images: Standard ![alt](path) syntax. 1 cover + 1-2 charts max.
   Compatibility: No Obsidian-specific syntax — no callouts, no wikilinks, no ==highlights==.
-  Usage: Replace all <PLACEHOLDER> tokens with dynamic content during generation.
 -->
 
 ```markdown
@@ -126,6 +131,25 @@
 <POLICY_DETAIL_2>
 
 > **Open question:** <OPEN_QUESTION_DETAIL>
+
+---
+
+## 📈 Trends | 本周趋势
+
+**热门关键词（过去 7 天）：** <TOP_KEYWORDS_WITH_COUNTS>
+
+**趋势观察：** <TREND_OBSERVATION_BASED_ON_HISTORY>
+<CATEGORY_SHIFT_NOTE>
+
+### 📍 Recurring Topics | 反复出现的话题
+
+<RECURRING_TOPICS_LIST>
+<!-- Format each as: - **keyword** — N 次出现，趋势：rising/stable/declining -->
+
+### 🔗 Continuing Stories | 持续追踪
+
+<CONTINUING_STORIES_LIST>
+<!-- Format each as: - **Today's title** ← related: "Prior title" (YYYY-MM-DD) -->
 
 ---
 

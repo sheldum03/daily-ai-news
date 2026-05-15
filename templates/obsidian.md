@@ -1,9 +1,14 @@
 <!--
   Template: Obsidian
+  Status: REFERENCE ONLY — active rendering is handled by scripts/render.mjs
+  Usage:  echo '<json>' | node scripts/render.mjs --format obsidian
+
+  This file is kept as documentation of the Obsidian report format and its
+  formatting rules. The render.mjs script implements these rules programmatically.
+
   Purpose: Obsidian-flavored Markdown report with callouts, wikilinks, frontmatter, and highlights.
   Output: Save as <VAULT>/AI-info/YYYY-MM-DD-AI-News.md
   Images: 1 cover image + 1-2 data chart images (3 max). Use ![[filename.jpg]] embeds.
-  Usage: Replace all <PLACEHOLDER> tokens with dynamic content during generation.
 -->
 
 ```markdown
@@ -142,6 +147,23 @@ cssclasses:
 
 > [!question] <OPEN_QUESTION>
 > <OPEN_QUESTION_DETAIL>
+
+## 📈 Trends | 本周趋势
+
+> [!tip] 热门关键词（过去 7 天）
+> <TOP_KEYWORDS_WITH_COUNTS>
+
+> [!note] 趋势观察
+> <TREND_OBSERVATION_BASED_ON_HISTORY>
+> <CATEGORY_SHIFT_NOTE>
+
+> [!example] 📍 Recurring Topics | 反复出现的话题
+> <RECURRING_TOPICS_LIST>
+> <!-- Format each as: **keyword** — N 次出现，趋势：rising/stable/declining -->
+
+> [!abstract] 🔗 Continuing Stories | 持续追踪
+> <CONTINUING_STORIES_LIST>
+> <!-- Format each as: **Today's title** ← related: "Prior title" (YYYY-MM-DD) -->
 
 ## 🎯 Key Takeaways | 今日要点
 

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "companies": [
+    "OpenAI",
+    "Anthropic",
+    "Google DeepMind",
+    "Meta AI",
+    "Mistral"
+  ],
+  "topics": [
+    "Agent",
+    "RAG",
+    "多模态",
+    "开源模型",
+    "AI安全"
+  ],
+  "boost_weight": 2,
+  "highlight_in_report": true
+}

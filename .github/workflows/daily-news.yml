@@ -1,0 +1,84 @@
+name: Daily AI News Report
+
+on:
+  schedule:
+    # Run daily at 8:00 AM UTC (adjustable)
+    - cron: '0 8 * * *'
+
+  workflow_dispatch:
+    inputs:
+      format:
+        description: 'Output format'
+        type: choice
+        options:
+          - obsidian
+          - markdown
+          - newsletter
+        default: 'markdown'
+      depth:
+        description: 'Report depth'
+        type: choice
+        options:
+          - brief
+          - standard
+          - deep
+        default: 'standard'
+
+permissions:
+  contents: write
+
+env:
+  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+jobs:
+  generate-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Run trend analysis
+        continue-on-error: true
+        run: node scripts/history.mjs trends --days 7
+
+      - name: Create output directory
+        run: mkdir -p output/assets
+
+      - name: Get current date
+        id: date
+        run: echo "date=$(date -u +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
+
+      # ---------------------------------------------------------------
+      # News gathering and report generation is handled by Claude Code
+      # CLI, which must be installed and configured separately.
+      #
+      # To run this step, install Claude Code CLI and ensure the
+      # ANTHROPIC_API_KEY secret is set in your repository settings.
+      #
+      # The command that would be used:
+      #   claude -p "Generate today's AI news report in ${{ inputs.format || 'markdown' }} format with ${{ inputs.depth || 'standard' }} depth"
+      #
+      # See docs/automation.md for full setup instructions.
+      # ---------------------------------------------------------------
+
+      - name: Upload report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-news-report-${{ steps.date.outputs.date }}
+          path: output/
+          retention-days: 30
+
+      - name: Commit history updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/history.json
+          git diff --staged --quiet || git commit -m "chore: update news history (${{ steps.date.outputs.date }})"
+          git push

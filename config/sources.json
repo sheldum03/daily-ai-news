@@ -3,7 +3,7 @@
   "sources": [
     {
       "name": "VentureBeat AI",
-      "url": "https://venturebeat.com/category/ai/",
+      "url": "https://venturebeat.com/category/ai/feed/",
       "category": "general",
       "weight": 5,
       "language": "en",
@@ -11,7 +11,7 @@
     },
     {
       "name": "TechCrunch AI",
-      "url": "https://techcrunch.com/category/artificial-intelligence/",
+      "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
       "category": "general",
       "weight": 5,
       "language": "en",
@@ -19,7 +19,7 @@
     },
     {
       "name": "The Verge AI",
-      "url": "https://www.theverge.com/ai-artificial-intelligence",
+      "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
       "category": "general",
       "weight": 4,
       "language": "en",
@@ -27,7 +27,7 @@
     },
     {
       "name": "MIT Technology Review",
-      "url": "https://www.technologyreview.com/topic/artificial-intelligence/",
+      "url": "https://www.technologyreview.com/feed/",
       "category": "research",
       "weight": 4,
       "language": "en",
@@ -35,7 +35,7 @@
     },
     {
       "name": "AI News",
-      "url": "https://www.artificialintelligence-news.com/",
+      "url": "https://www.artificialintelligence-news.com/feed/",
       "category": "general",
       "weight": 3,
       "language": "en",
@@ -51,7 +51,7 @@
     },
     {
       "name": "Ars Technica AI",
-      "url": "https://arstechnica.com/ai/",
+      "url": "https://arstechnica.com/ai/feed/",
       "category": "general",
       "weight": 3,
       "language": "en",
@@ -67,7 +67,7 @@
     },
     {
       "name": "Wired AI",
-      "url": "https://www.wired.com/tag/artificial-intelligence/",
+      "url": "https://www.wired.com/feed/tag/ai/latest/rss",
       "category": "general",
       "weight": 2,
       "language": "en",
@@ -78,6 +78,46 @@
       "url": "https://www.theinformation.com/artificial-intelligence",
       "category": "industry",
       "weight": 2,
+      "language": "en",
+      "enabled": true
+    },
+    {
+      "name": "ArXiv AI",
+      "url": "https://rss.arxiv.org/rss/cs.AI",
+      "category": "research",
+      "weight": 5,
+      "language": "en",
+      "enabled": true
+    },
+    {
+      "name": "机器之心 Synced",
+      "url": "https://www.jiqizhixin.com/rss",
+      "category": "general",
+      "weight": 5,
+      "language": "zh",
+      "enabled": true
+    },
+    {
+      "name": "量子位 QbitAI",
+      "url": "https://www.qbitai.com/",
+      "category": "general",
+      "weight": 4,
+      "language": "zh",
+      "enabled": true
+    },
+    {
+      "name": "36kr AI",
+      "url": "https://36kr.com/feed",
+      "category": "industry",
+      "weight": 4,
+      "language": "zh",
+      "enabled": true
+    },
+    {
+      "name": "Hugging Face Papers",
+      "url": "https://huggingface.co/api/daily_papers/rss",
+      "category": "research",
+      "weight": 4,
       "language": "en",
       "enabled": true
     }
