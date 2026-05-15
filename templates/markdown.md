@@ -8,7 +8,7 @@
 
   Purpose: Universal Markdown report for blogs, GitHub Pages, static sites, and any Markdown renderer.
   Output: Save as YYYY-MM-DD-AI-News.md
-  Images: Standard ![alt](path) syntax. 1 cover + 1-2 charts max.
+  Images: None (text-only version).
   Compatibility: No Obsidian-specific syntax — no callouts, no wikilinks, no ==highlights==.
 -->
 
@@ -28,8 +28,6 @@
 - <TLDR_POINT_5>
 
 ---
-
-![Daily AI News Cover](<COVER_IMAGE_PATH>)
 
 ## 🔥 Major Announcements | 重大公告
 
@@ -72,8 +70,6 @@
 
 <RESEARCH_DETAIL_2>
 
-![<CHART_ALT_TEXT_1>](<CHART_IMAGE_PATH_1>)
-
 ---
 
 ## 💰 Industry & Business | 行业与商业
@@ -95,8 +91,6 @@
 | 公司 | 轮次 | 金额 | 领域 |
 |:-----|:-----|:-----|:-----|
 | <COMPANY> | <ROUND> | <AMOUNT> | <SECTOR> |
-
-![<CHART_ALT_TEXT_2>](<CHART_IMAGE_PATH_2>)
 
 ---
 
@@ -190,6 +184,6 @@
 
 6. **Sources**: Always include a numbered list of source links at the bottom of the report.
 
-7. **Images**: Use standard `![alt](path)` syntax. Maximum 3 images — 1 cover + 1-2 data charts.
+7. **No images**: This version does not include AI-generated images.
 
 8. **Tables**: Standard Markdown tables with aligned headers. Use `**bold**` for emphasized values.

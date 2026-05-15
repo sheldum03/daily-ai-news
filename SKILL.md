@@ -18,7 +18,6 @@ AI-powered news aggregator with smart deduplication, trend tracking, and multi-f
 ## Prerequisites
 
 - **Node.js** 18+ (for scripts)
-- **GEMINI_API_KEY** (optional) — enables AI image generation via Gemini API
 
 ## Quick Start
 
@@ -34,7 +33,6 @@ AI-powered news aggregator with smart deduplication, trend tracking, and multi-f
 ```
 Phase 0: Configuration
   ├─ Load config/sources.json
-  ├─ Check GEMINI_API_KEY (optional)
   └─ Confirm output format & paths
       ↓
 Phase 1: Information Gathering
@@ -48,11 +46,9 @@ Phase 2: Deduplication & Filtering
       ↓
 Phase 3: Categorization (5 categories)
       ↓
-Phase 4: Image Generation (optional, non-blocking)
+Phase 4: Report Generation (template-based)
       ↓
-Phase 5: Report Generation (template-based)
-      ↓
-Phase 6: Save & History
+Phase 5: Save & History
 ```
 
 ---
@@ -84,10 +80,9 @@ Read `config/sources.json` to load all runtime settings.
 **Steps:**
 
 1. Load `config/sources.json`. If missing, fall back to hardcoded defaults.
-2. Check if `GEMINI_API_KEY` is set. If not, log a note and proceed without images.
-3. Confirm output format with user (default: `obsidian`). Options: `obsidian`, `markdown`, `newsletter`.
-4. If `obsidian` format, confirm vault path exists. If not, ask the user.
-5. Load `config/interests.json` if it exists. This defines the user's focus areas — companies, topics, and keywords that should be prioritized in the report. If missing, skip personalization.
+2. Confirm output format with user (default: `obsidian`). Options: `obsidian`, `markdown`, `newsletter`.
+3. If `obsidian` format, confirm vault path exists. If not, ask the user.
+4. Load `config/interests.json` if it exists. This defines the user's focus areas — companies, topics, and keywords that should be prioritized in the report. If missing, skip personalization.
 
 **Output:** Resolved config object with sources, queries, format, and paths.
 
@@ -178,43 +173,9 @@ If a category has no items, omit it. Each article gets:
 
 ---
 
-## Phase 4: Image Generation (Optional, Non-blocking)
+## Phase 4: Report Generation
 
-Generate **2-3 images only**: 1 cover image + 1-2 data chart images.
-
-If `GEMINI_API_KEY` is not set or generation fails, **skip entirely** — do not retry, do not block the report.
-
-### Cover Image
-
-```bash
-GEMINI_API_KEY=$GEMINI_API_KEY node scripts/generate-image.mjs \
-  --prompt "flat illustration style, <theme based on top story>, no text no letters" \
-  --output "<output_dir>/assets/YYYY-MM-DD-cover.jpg" \
-  --aspect "16:9" \
-  --resolution "2K"
-```
-
-### Chart Images (1-2)
-
-Use prompts from `references/chart-prompts.md`. Chinese-language prompts for data visualizations.
-
-```bash
-GEMINI_API_KEY=$GEMINI_API_KEY node scripts/generate-image.mjs \
-  --prompt "<chart prompt from references/chart-prompts.md>" \
-  --output "<output_dir>/assets/YYYY-MM-DD-chart-01.jpg" \
-  --aspect "16:9" \
-  --resolution "2K"
-```
-
-Generate images sequentially to avoid API rate limits.
-
-**Output:** 0-3 image files in `assets/`.
-
----
-
-## Phase 5: Report Generation
-
-### Step 5.1: Trend Context
+### Step 4.1: Trend Context
 
 Before rendering the template, gather trend data to enrich the report.
 
@@ -251,7 +212,7 @@ Use this data to enrich the report in four ways:
 
 If `history.json` is empty or the commands fail, skip this step and leave the Trends section out of the final report.
 
-### Step 5.2: Render Report
+### Step 4.2: Render Report
 
 Construct a JSON data object conforming to the report schema, then pipe it to
 `scripts/render.mjs` to produce format-specific output.
@@ -264,7 +225,7 @@ Construct a JSON data object conforming to the report schema, then pipe it to
   "article_count": 18,
   "sources_count": 6,
   "tldr": ["point1", "point2", "..."],       // 3-5 bullet points
-  "cover_image": "path or null",
+
   "categories": {
     "announcements": [{ "headline": "", "detail": "", "source": "", "url": "", "interest_match": false }],
     "research": [/* ... */],
@@ -278,7 +239,7 @@ Construct a JSON data object conforming to the report schema, then pipe it to
   },
   "takeaways": [{ "title": "", "detail": "" }],
   "sources": [{ "title": "", "url": "" }],
-  "charts": [{ "alt": "", "path": "" }],
+
   "frontmatter_tags": ["tag1", "tag2"]        // obsidian only
 }
 ```
@@ -298,28 +259,24 @@ echo '<report_data_json>' | node scripts/render.mjs --format <obsidian|markdown|
 The renderer handles all format-specific rules automatically (see
 `templates/*.md` for documentation of each format's conventions):
 
-- **Obsidian**: YAML frontmatter, `[!type]` callouts (4+ types), `==highlights==`, `![[image]]` wikilinks, `⭐` prefix for interest-matched articles
-- **Markdown**: Standard `![alt](path)` images, `**bold**` emphasis, `> **Label:**` blockquotes, no Obsidian syntax
-- **Newsletter**: Executive summary lead ("Today's Top 3"), bullet-point style, `[Read more]` links, no images
+- **Obsidian**: YAML frontmatter, `[!type]` callouts (4+ types), `==highlights==`, `⭐` prefix for interest-matched articles
+- **Markdown**: `**bold**` emphasis, `> **Label:**` blockquotes, no Obsidian syntax
+- **Newsletter**: Executive summary lead ("Today's Top 3"), bullet-point style, `[Read more]` links
 
-Missing or null fields are handled gracefully -- empty categories are skipped,
-null images are omitted, and the output degrades cleanly.
+Missing or null fields are handled gracefully — empty categories are skipped
+and the output degrades cleanly.
 
 **Output:** Formatted report string (written to stdout).
 
 ---
 
-## Phase 6: Save & History
+## Phase 5: Save & History
 
-### Step 6.1: Save Report
-
-```bash
-mkdir -p <output_dir>/assets/
-```
+### Step 5.1: Save Report
 
 Write the report file to the resolved output path.
 
-### Step 6.2: Record History
+### Step 5.2: Record History
 
 ```bash
 node scripts/history.mjs add --date YYYY-MM-DD --articles '<articles_json>'
@@ -327,7 +284,7 @@ node scripts/history.mjs add --date YYYY-MM-DD --articles '<articles_json>'
 
 Records reported article URLs and titles in `history.json` for future deduplication.
 
-### Step 6.3: Open (Obsidian only)
+### Step 5.3: Open (Obsidian only)
 
 ```bash
 open "obsidian://open?vault=<vault_name>&file=YYYY-MM-DD-AI-News"
@@ -377,7 +334,6 @@ Removes history entries older than N days (default: 30).
 | Depth level | Brief (headlines + 1 sentence), Standard, Deep (with analysis) | Standard |
 | Time range | Last 24 hours, Last 3 days, Last week | 24 hours |
 | Language | Chinese, English, Mixed | Chinese |
-| Image generation | On (with API key), Off | On if key exists |
 
 ---
 
@@ -386,7 +342,6 @@ Removes history entries older than N days (default: 30).
 - [ ] No duplicate stories across categories
 - [ ] All items have timestamps (preferably today)
 - [ ] Summaries are accurate and sourced (not hallucinated)
-- [ ] Image embeds reference existing files (if images were generated)
 - [ ] Frontmatter is valid YAML (obsidian format)
 - [ ] `==highlights==` used for key terms
 - [ ] History updated via `scripts/history.mjs add`
@@ -399,8 +354,6 @@ Removes history entries older than N days (default: 30).
 | `config/sources.json` missing | Use hardcoded default sources |
 | `WebFetch` fails for a source | Skip source, continue with others |
 | `WebSearch` returns no results | Expand date range, try alternate queries |
-| `GEMINI_API_KEY` not set | Skip all image generation, notify user |
-| Image generation fails | Skip image, continue report |
 | `scripts/dedupe.mjs` not found | Fall back to manual dedup in prompt |
 | `scripts/history.mjs` not found | Skip history tracking, warn user |
 | Obsidian vault not found | Ask user for vault path |

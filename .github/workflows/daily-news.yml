@@ -29,7 +29,6 @@ permissions:
 
 env:
   ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
 jobs:
   generate-report:
@@ -49,7 +48,7 @@ jobs:
         run: node scripts/history.mjs trends --days 7
 
       - name: Create output directory
-        run: mkdir -p output/assets
+        run: mkdir -p output
 
       - name: Get current date
         id: date

@@ -11,7 +11,6 @@ AI-powered daily news aggregator for Claude Code — delivers formatted reports 
 - **Smart aggregation** from 10+ configurable AI news sources
 - **Cross-day deduplication** — never see the same story twice
 - **Trend tracking** — see what topics are heating up over time
-- **AI-generated illustrations** and data charts (via Gemini API, optional)
 - **3 output formats** — Obsidian, Markdown (blog), Newsletter (email)
 - **Parallel fetching** for speed
 - **Fully configurable** sources, weights, and settings
@@ -26,10 +25,7 @@ git clone https://github.com/YOUR_USERNAME/daily-ai-news.git
 cd your-project
 cp -r /path/to/daily-ai-news .claude/skills/daily-ai-news
 
-# 3. (Optional) Set up AI image generation
-export GEMINI_API_KEY=your-key-from-aistudio.google.com
-
-# 4. Use — just ask Claude:
+# 3. Use — just ask Claude:
 #    "Give me today's AI news"
 #    "给我今天的AI资讯"
 #    "AI news in markdown format"
@@ -41,9 +37,9 @@ export GEMINI_API_KEY=your-key-from-aistudio.google.com
 
 | Format | Best For | Features |
 |:-------|:---------|:---------|
-| **Obsidian** | Personal knowledge base | Callouts, wikilinks, frontmatter, highlights, image embeds |
+| **Obsidian** | Personal knowledge base | Callouts, wikilinks, frontmatter, highlights |
 | **Markdown** | Blog, GitHub Pages, static sites | Standard Markdown, TL;DR section, source links |
-| **Newsletter** | Email (Substack, Mailchimp) | Compact, no images, "Today's Top 3", under 800 words |
+| **Newsletter** | Email (Substack, Mailchimp) | Compact, "Today's Top 3", under 800 words |
 
 ## Configuration
 
@@ -66,7 +62,6 @@ Edit `config/sources.json` to customize news sources:
     "max_sources_per_run": 5,
     "max_articles": 15,
     "lookback_hours": 48,
-    "image_count": 3,
     "default_template": "obsidian"  // or "markdown", "newsletter"
   }
 }
@@ -83,7 +78,6 @@ daily-ai-news/
 ├── data/
 │   └── history.json      # Dedup & trend history (auto-generated)
 ├── scripts/
-│   ├── generate-image.mjs   # AI image generation (Gemini API)
 │   ├── dedupe.mjs           # Deduplication engine
 │   └── history.mjs          # History & trend management
 ├── templates/
@@ -91,7 +85,6 @@ daily-ai-news/
 │   ├── markdown.md       # Blog/GitHub format
 │   └── newsletter.md     # Email newsletter format
 └── references/
-    └── chart-prompts.md  # Chart generation guidelines
 ```
 
 ## How It Works
@@ -107,11 +100,9 @@ daily-ai-news/
 4. Categorize →  Sort into 5 categories (Announcements, Research,
                  Industry, Tools, Policy)
        ↓
-5. Illustrate →  Generate 2-3 AI images (optional, non-blocking)
+5. Render     →  Apply chosen template (Obsidian/Markdown/Newsletter)
        ↓
-6. Render     →  Apply chosen template (Obsidian/Markdown/Newsletter)
-       ↓
-7. Save       →  Write report + update history for future dedup
+6. Save       →  Write report + update history for future dedup
 ```
 
 ## Trend Analysis
@@ -134,13 +125,11 @@ This runs `node scripts/history.mjs trends --days 7` under the hood.
 | Depth level | Brief, Standard, Deep (with analysis) | Standard |
 | Time range | Last 24 hours, Last 3 days, Last week | 24 hours |
 | Language | Chinese, English, Mixed | Chinese |
-| Images | On (with API key), Off | On if key exists |
 
 ## Requirements
 
 - [Claude Code](https://claude.ai/code) (CLI, desktop app, or IDE extension)
 - Node.js 18+ (for helper scripts)
-- Gemini API key (optional, for AI-generated images — get one at [Google AI Studio](https://aistudio.google.com))
 
 ## License
 

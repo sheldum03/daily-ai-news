@@ -12,9 +12,9 @@
  *   cat report-data.json | node scripts/render.mjs --format newsletter
  *
  * Formats:
- *   obsidian    - YAML frontmatter, [!type] callouts, ==highlights==, ![[image]] wikilinks
- *   markdown    - Standard ![alt](path) images, **bold** emphasis, > blockquotes
- *   newsletter  - Executive summary lead, bullet-point style, "Read more" links, no images
+ *   obsidian    - YAML frontmatter, [!type] callouts, ==highlights==
+ *   markdown    - **bold** emphasis, > blockquotes
+ *   newsletter  - Executive summary lead, bullet-point style, "Read more" links
  *
  * Zero external dependencies — Node.js built-in modules only.
  */
@@ -159,8 +159,6 @@ function renderObsidian(data) {
   const trends = data.trends || {};
   const takeaways = ensureArray(data.takeaways);
   const sources = ensureArray(data.sources);
-  const charts = ensureArray(data.charts);
-  const coverImage = data.cover_image;
 
   // --- Frontmatter ---
   lines.push("---");
@@ -187,14 +185,7 @@ function renderObsidian(data) {
   lines.push(`> **${articleCount}** 篇文章 | **${sourcesCount}** 个信源 | 覆盖最近 **48 小时**`);
   lines.push("");
 
-  // --- Cover image ---
-  if (coverImage) {
-    lines.push(`![[${coverImage}]]`);
-    lines.push("");
-  }
-
   // --- Categories ---
-  let chartIndex = 0;
   for (const key of CATEGORY_ORDER) {
     const articles = categoryArticles(categories, key);
     if (articles.length === 0) continue;
@@ -228,15 +219,6 @@ function renderObsidian(data) {
       }
     }
 
-    // Insert chart after research or industry if available
-    if ((key === "research" || key === "industry") && chartIndex < charts.length) {
-      const chart = charts[chartIndex];
-      if (chart?.path) {
-        lines.push(`![[${chart.path}]]`);
-        lines.push("");
-      }
-      chartIndex++;
-    }
   }
 
   // --- Trends ---
@@ -303,8 +285,6 @@ function renderMarkdown(data) {
   const trends = data.trends || {};
   const takeaways = ensureArray(data.takeaways);
   const sources = ensureArray(data.sources);
-  const charts = ensureArray(data.charts);
-  const coverImage = data.cover_image;
 
   // --- Title ---
   lines.push(`# Daily AI News Briefing — ${date}`);
@@ -326,14 +306,7 @@ function renderMarkdown(data) {
     lines.push("");
   }
 
-  // --- Cover image ---
-  if (coverImage) {
-    lines.push(`![Daily AI News Cover](${coverImage})`);
-    lines.push("");
-  }
-
   // --- Categories ---
-  let chartIndex = 0;
   for (const key of CATEGORY_ORDER) {
     const articles = categoryArticles(categories, key);
     if (articles.length === 0) continue;
@@ -363,16 +336,6 @@ function renderMarkdown(data) {
         lines.push(`**来源:** [${article.source}](${article.url})`);
         lines.push("");
       }
-    }
-
-    // Insert chart after research or industry if available
-    if ((key === "research" || key === "industry") && chartIndex < charts.length) {
-      const chart = charts[chartIndex];
-      if (chart?.path) {
-        lines.push(`![${chart.alt || "Chart"}](${chart.path})`);
-        lines.push("");
-      }
-      chartIndex++;
     }
 
     lines.push("---");

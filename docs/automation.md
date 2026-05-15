@@ -9,7 +9,6 @@ Add these in **Settings > Secrets and variables > Actions**:
 | Secret | Required | Purpose |
 |:-------|:---------|:--------|
 | `ANTHROPIC_API_KEY` | Yes | Claude Code CLI authentication |
-| `GEMINI_API_KEY` | No | AI image generation (Gemini API) |
 
 ## Schedule
 
@@ -41,7 +40,7 @@ Examples:
 Reports are uploaded as GitHub Actions artifacts after each run.
 
 - **Name**: `ai-news-report-YYYY-MM-DD`
-- **Contents**: the `output/` directory (report file + any generated images in `assets/`)
+- **Contents**: the `output/` directory (report file)
 - **Retention**: 30 days
 
 To download: go to the workflow run page and find the artifact in the **Artifacts** section.

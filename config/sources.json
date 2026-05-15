@@ -133,7 +133,6 @@
     "max_sources_per_run": 5,
     "max_articles": 15,
     "lookback_hours": 48,
-    "image_count": 3,
     "default_template": "obsidian"
   }
 }

@@ -8,7 +8,7 @@
 
   Purpose: Obsidian-flavored Markdown report with callouts, wikilinks, frontmatter, and highlights.
   Output: Save as <VAULT>/AI-info/YYYY-MM-DD-AI-News.md
-  Images: 1 cover image + 1-2 data chart images (3 max). Use ![[filename.jpg]] embeds.
+  Images: None (text-only version).
 -->
 
 ```markdown
@@ -32,9 +32,6 @@ cssclasses:
 
 > [!info] <DATE_CN>
 > **<ARTICLE_COUNT>** 篇文章 | **<SOURCES_COUNT>** 个信源 | 覆盖最近 **48 小时**
-
-<!-- Cover image: one thematic illustration for the day's top story -->
-![[<DATE>-cover.jpg]]
 
 ## 🔥 Major Announcements | 重大公告
 
@@ -80,9 +77,6 @@ cssclasses:
 
 <RESEARCH_DETAIL_2>
 
-<!-- Chart image 1: data visualization for research or industry data -->
-![[<DATE>-<CHART_NAME_1>.jpg]]
-
 ## 💰 Industry & Business | 行业与商业
 
 ### <BUSINESS_HEADLINE_1>
@@ -106,9 +100,6 @@ cssclasses:
 > | 公司 | 轮次 | 金额 | 领域 |
 > |:-----|:-----|:-----|:-----|
 > | <COMPANY> | <ROUND> | <AMOUNT> | <SECTOR> |
-
-<!-- Chart image 2 (optional): funding or market data chart -->
-![[<DATE>-<CHART_NAME_2>.jpg]]
 
 ## 🛠 Tools & Applications | 工具与应用
 
@@ -213,4 +204,4 @@ Tool: Claude Code + daily-ai-news skill
 
 5. **Frontmatter tags**: Include 3-5 dynamic tags based on the day's major topics.
 
-6. **Images**: Maximum 3 images total — 1 cover illustration + 1-2 data chart images. Use `![[filename.jpg]]` Obsidian embed syntax.
+6. **No images**: This version does not include AI-generated images.
